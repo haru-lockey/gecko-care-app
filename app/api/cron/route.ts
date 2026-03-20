@@ -5,7 +5,8 @@ import { addDays, isAfter } from 'date-fns';
 export async function GET(request: Request) {
   try {
     const authHeader = request.headers.get('authorization');
-    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    // null の可能性を考慮してチェック
+    if (!authHeader || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
       return new Response('Unauthorized', { status: 401 });
     }
     // 1. すべてのヤモリのデータを取得
@@ -31,7 +32,7 @@ export async function GET(request: Request) {
           'Authorization': `Bearer ${process.env.LINE_CHANNEL_ACCESS_TOKEN}`,
         },
         body: JSON.stringify({
-          to: process.env.LINE_USER_ID,
+          to: process.env.LINE_USER_ID!,
           messages: [
             {
               type: "template",
