@@ -4,6 +4,10 @@ import { addDays, isAfter } from 'date-fns';
 
 export async function GET(request: Request) {
   try {
+    const authHeader = request.headers.get('authorization');
+    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+      return new Response('Unauthorized', { status: 401 });
+    }
     // 1. すべてのヤモリのデータを取得
     const geckos = await prisma.gecko.findMany();
     // Webhook用のエンドポイントなどで、送られてくる event.source.userId を取得する
